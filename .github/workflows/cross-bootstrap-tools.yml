@@ -13,26 +13,18 @@ permissions:
 jobs:
   build:
     name: ${{ matrix.target_arch }} ${{ matrix.os }} (${{ matrix.compiler }})
-    runs-on: ${{ matrix.os }}
+    runs-on: [self-hosted, linux, podman]
     strategy:
       fail-fast: false
       matrix:
         target_arch: [ amd64, aarch64 ]
-        os: [ ubuntu-22.04, ubuntu-24.04, macos-latest ]
+        os: [ ubuntu-24.04 ]
         include:
           # TODO: both Ubuntu and macOS have bmake packages, we should try them instead of bootstrapping our own copy.
-          - os: ubuntu-22.04
-            compiler: clang-15
-            cross-bindir: /usr/lib/llvm-15/bin
-            pkgs: bmake libarchive-dev clang-15 lld-15
           - os: ubuntu-24.04
             compiler: clang-18
             cross-bindir: /usr/lib/llvm-18/bin
             pkgs: bmake libarchive-dev clang-18 lld-18
-          - os: macos-latest
-            compiler: clang-18
-            cross-toolchain: llvm@18
-            pkgs: bmake libarchive llvm@18
           - target_arch: amd64
             target: amd64
           - target_arch: aarch64
@@ -44,19 +36,11 @@ jobs:
         run: |
           sudo apt-get update --quiet || true
           sudo apt-get -yq --no-install-suggests --no-install-recommends install ${{ matrix.pkgs }}
-      - name: install packages (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          brew update --quiet || true
-          brew install ${{ matrix.pkgs }} || true
       - name: create environment
         run: |
           echo "GITHUB_WORKSPACE = $GITHUB_WORKSPACE"
           if [ -n "${{ matrix.cross-bindir }}" ]; then
             echo "EXTRA_BUILD_ARGS=--cross-bindir=${{ matrix.cross-bindir }}" >> $GITHUB_ENV
-          fi
-          if [ -n "${{ matrix.cross-toolchain }}" ]; then
-            echo "EXTRA_BUILD_ARGS=--cross-toolchain=${{ matrix.cross-toolchain }}" >> $GITHUB_ENV
           fi
           mkdir -p ../build
           echo "MAKEOBJDIRPREFIX=${PWD%/*}/build" >> $GITHUB_ENV
