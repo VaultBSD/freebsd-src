@@ -15,7 +15,7 @@ jobs:
   checklist:
     name: commit
     if: github.repository == 'freebsd/freebsd-src'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, podman]
     steps:
       - uses: actions/github-script@v7
         with:
