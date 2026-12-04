@@ -24,7 +24,7 @@ jobs:
           - os: ubuntu-24.04
             compiler: clang-18
             cross-bindir: /usr/lib/llvm-18/bin
-            pkgs: bmake libarchive-dev clang-18 lld-18 time
+            pkgs: bmake libarchive-dev clang-18 lld-18 time flex bison m4 libssl-dev zlib1g-dev pkg-config
           - target_arch: amd64
             target: amd64
           - target_arch: aarch64
